@@ -100,6 +100,9 @@ footer{max-width:46rem;padding-top:4rem;color:var(--muted);font-size:.9rem}
   <a href="https://scholar.google.com/citations?user=FvtzXm4AAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a>
   <a href="https://orcid.org/0009-0002-3042-6072" target="_blank" rel="noopener">ORCID 0009-0002-3042-6072</a>
   <a href="https://waltoninstitute.ie/about/staff/muhammad-iftikhar-umrani" target="_blank" rel="noopener">Walton Institute staff page</a>
+  <a href="https://www.setu.ie/staff/muhammad-iftikhar-umrani" target="_blank" rel="noopener">SETU staff directory</a>
+  <a href="https://research.setu.ie/en/persons/muhammad-iftikhar-umrani/" target="_blank" rel="noopener">SETU Pure profile</a>
+  <a href="https://www.researchgate.net/profile/Muhammad-Iftikhar-18" target="_blank" rel="noopener">ResearchGate</a>
  </div>
 </aside>
 
@@ -309,7 +312,7 @@ footer{max-width:46rem;padding-top:4rem;color:var(--muted);font-size:.9rem}
 <section id="contact">
  <h2>Contact</h2>
  <p>Email: iftikhar.tahiri@gmail.com<br>SETU email: muhammad-iftikhar.umrani@setu.ie</p>
- <p><a href="https://www.linkedin.com/in/iftikharumrani" target="_blank" rel="noopener">LinkedIn</a><br><a href="https://scholar.google.com/citations?user=FvtzXm4AAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a><br><a href="https://orcid.org/0009-0002-3042-6072" target="_blank" rel="noopener">ORCID 0009-0002-3042-6072</a><br><a href="https://waltoninstitute.ie/about/staff/muhammad-iftikhar-umrani" target="_blank" rel="noopener">Walton Institute staff page</a></p>
+ <p><a href="https://www.linkedin.com/in/iftikharumrani" target="_blank" rel="noopener">LinkedIn</a><br><a href="https://scholar.google.com/citations?user=FvtzXm4AAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a><br><a href="https://orcid.org/0009-0002-3042-6072" target="_blank" rel="noopener">ORCID 0009-0002-3042-6072</a><br><a href="https://waltoninstitute.ie/about/staff/muhammad-iftikhar-umrani" target="_blank" rel="noopener">Walton Institute staff page</a><br><a href="https://www.setu.ie/staff/muhammad-iftikhar-umrani" target="_blank" rel="noopener">SETU staff directory</a><br><a href="https://research.setu.ie/en/persons/muhammad-iftikhar-umrani/" target="_blank" rel="noopener">SETU Pure profile</a><br><a href="https://www.researchgate.net/profile/Muhammad-Iftikhar-18" target="_blank" rel="noopener">ResearchGate</a></p>
 </section>
 <footer>Iftikhar Umrani, Waterford, Ireland.</footer>
 </main>
@@ -331,6 +334,7 @@ footer{max-width:46rem;padding-top:4rem;color:var(--muted);font-size:.9rem}
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
   secs.forEach(function(s){if(s)io.observe(s)});
  }
+ window.addEventListener('scroll',function(){if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#contact')})}},{passive:true});
 })();
 </script>
 </body>
