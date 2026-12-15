@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Iftikhar Umrani | UAV cybersecurity researcher and lecturer</title>
-<meta name="description" content="Portfolio of Iftikhar Umrani: PhD researcher in UAV cybersecurity at Walton Institute, SETU, with lecturing experience in computing, networking and telecom.">
+<title>Muhammad Iftikhar Umrani | UAV cybersecurity researcher and lecturer</title>
+<meta name="description" content="Portfolio of Muhammad Iftikhar Umrani: PhD researcher in UAV cybersecurity at Walton Institute, SETU, with lecturing experience in computing, networking and telecom.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,7 +19,6 @@ a:hover{color:var(--spoof)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:2px}
 .wrap{display:grid;grid-template-columns:17rem minmax(0,1fr);max-width:78rem;margin:0 auto}
 aside{position:sticky;top:0;align-self:start;height:100vh;padding:2.5rem 2rem;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:1.5rem}
-.photo{width:9rem;height:auto;border-radius:4px;display:block}
 aside .who{font:600 1.35rem/1.2 var(--serif);margin:0}
 aside .who small{display:block;font:400 .9rem/1.45 var(--sans);color:var(--muted);margin-top:.5rem}
 nav ul{list-style:none;margin:0;padding:0;display:grid;gap:.15rem}
@@ -81,8 +80,7 @@ footer{max-width:46rem;padding-top:4rem;color:var(--muted);font-size:.9rem}
 <body>
 <div class="wrap">
 <aside>
- <img class="photo" src="photo.jpg" width="160" height="200" alt="Portrait of Iftikhar Umrani">
- <p class="who">Iftikhar Umrani<small>PhD researcher in UAV cybersecurity, Walton Institute, SETU. Lecturing experience in computing.</small></p>
+ <p class="who">Muhammad Iftikhar Umrani<small>PhD researcher in UAV cybersecurity, Walton Institute, SETU. Lecturer in computing.</small></p>
  <nav aria-label="Sections"><ul>
   <li><a href="#about">About</a></li>
   <li><a href="#research">Research</a></li>
@@ -97,16 +95,33 @@ footer{max-width:46rem;padding-top:4rem;color:var(--muted);font-size:.9rem}
  </ul></nav>
  <div class="contact">
   <a href="https://www.linkedin.com/in/iftikharumrani" target="_blank" rel="noopener">LinkedIn</a>
-  <a href="https://scholar.google.com/citations?user=FvtzXm4AAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a>
-  <a href="https://orcid.org/0009-0002-3042-6072" target="_blank" rel="noopener">ORCID 0009-0002-3042-6072</a>
   <a href="https://waltoninstitute.ie/about/staff/muhammad-iftikhar-umrani" target="_blank" rel="noopener">Walton Institute staff page</a>
  </div>
 </aside>
 
 <main>
 <section class="hero" id="top">
- <h1>Securing the navigation of unmanned aircraft</h1>
- <p class="lead">I am Iftikhar Umrani, a PhD researcher at Walton Institute, SETU, working on UAV cybersecurity, with lecturing experience in computing, networking and telecom.</p>
+ <h1>UAVSEC: ARTIFICIAL INTELLIGENCE ENABLED CYBERSECURITY OF UAVS IN 6G</h1>
+ <p class="lead">I am Muhammad Iftikhar Umrani, a PhD researcher at Walton Institute, SETU, working on UAV cybersecurity, and a lecturer in computing, networking and telecom. I am looking to continue in teaching.</p>
+ <figure class="chart">
+  <svg viewBox="0 0 640 300" role="img" aria-labelledby="ct cd">
+   <title id="ct">Schematic of a UAV route and a spoofing induced deviation</title>
+   <desc id="cd">A planned route is drawn as a teal line from a start point to a destination. A red dashed line starts on the same route and drifts away from it, with a bracket marking the deviation.</desc>
+   <path d="M0 40H640M0 100H640M0 160H640M0 220H640M0 280H640M80 0V300M200 0V300M320 0V300M440 0V300M560 0V300" stroke="#C5D0CC" stroke-width="1" fill="none"/>
+   <path class="draw" style="--len:620" pathLength="620" d="M60 240 C 190 230, 300 150, 400 120 S 540 70, 590 60" fill="none" stroke="#0E5A5C" stroke-width="4" stroke-linecap="round"/>
+   <path class="draw late" style="--len:560" pathLength="560" d="M60 240 C 190 232, 290 190, 390 188 S 520 210, 590 232" fill="none" stroke="#B3382C" stroke-width="4" stroke-dasharray="1 0" stroke-linecap="round"/>
+   <circle cx="60" cy="240" r="7" fill="#12202B"/>
+   <circle class="fade" cx="590" cy="60" r="7" fill="#0E5A5C"/>
+   <circle class="fade" cx="590" cy="232" r="7" fill="#B3382C"/>
+   <g class="fade" stroke="#12202B" stroke-width="1.5" fill="none"><path d="M610 66V226M604 66H616M604 226H616"/></g>
+   <g class="fade" font-family="Public Sans, sans-serif" font-size="15" fill="#12202B">
+    <text x="48" y="272">start</text>
+    <text x="330" y="112" fill="#0E5A5C" font-weight="600">planned route</text>
+    <text x="330" y="222" fill="#B3382C" font-weight="600">path under spoofing drift</text>
+   </g>
+  </svg>
+  <figcaption>Schematic only, not experimental data. The research studies how GNSS spoofing and false data injection can steer a UAV away from its planned route, and how to detect it.</figcaption>
+ </figure>
  <ul class="quick">
   <li><a href="#publications" target="_blank" rel="noopener">Publications</a></li>
   <li><a href="#teaching" target="_blank" rel="noopener">Teaching</a></li>
@@ -119,14 +134,12 @@ footer{max-width:46rem;padding-top:4rem;color:var(--muted);font-size:.9rem}
  <h2>About</h2>
  <p>My background brings together computing, networking, telecom, cybersecurity, and applied systems work. I enjoy explaining technical subjects in a clear and practical way, using examples, labs, and projects so students can connect the theory with real problems.</p>
  <p>Along with teaching, I have been involved in course development, assessment, curriculum support, accreditation work, project supervision, and departmental activities. I like a classroom where students feel supported, engaged, and challenged.</p>
- <p>I joined Walton Institute as a PhD research student in the CONNECT Project, funded by Research Ireland (formerly Science Foundation Ireland), in February 2023. My research aims to improve the efficiency and reliability of UAV operations while minimizing potential threats, using deep learning based security measures.</p>
- <p>Areas of expertise: Artificial Intelligence and machine learning, cybersecurity, cyber physical systems, UAV security, and computer networks and telecommunication.</p>
+ <p>I joined Walton Institute as a PhD research student in the SFI (Science Foundation Ireland) CONNECT Project in February 2023. My research aims to improve the efficiency and reliability of UAV operations while minimizing potential threats, using deep learning based security measures.</p>
 </section>
 
 <section id="research">
  <h2>Research</h2>
- <p><strong>PhD in Computing, South East Technological University.</strong></p>
- <p>My research studies how GNSS spoofing and false data injection can covertly mislead the navigation of a UAV, using a simulation testbed built on PX4, Gazebo, and ROS. This matters because a UAV that trusts a false position can be steered off its route without raising an alarm. I am currently analysing digital twin simulation results for machine learning based detection of covert spoofing from inconsistencies in onboard data, so that such attacks can be caught early and UAVs stay reliable.</p>
+ <p><strong>PhD in Computing, South East Technological University.</strong> Thesis: Artificial Intelligence enabled UAV Cybersecurity. The work covers UAV cybersecurity, cyber physical systems, machine learning, and experimental validation.</p>
  <h3>Where the work is done</h3>
  <p>Programmable Autonomous System Lab, Walton Institute, SETU. Project name: UAVSec.</p>
  <h3>What I built and used</h3>
@@ -146,6 +159,8 @@ footer{max-width:46rem;padding-top:4rem;color:var(--muted);font-size:.9rem}
  </ul>
  <h3>In progress</h3>
  <p>Journal article, working title: UAV Trajectory Deviation Under GNSS Spoofing in an Attacker Following Victim Scenario: A Digital Twin Study.</p>
+ <h3>Visual demo</h3>
+ <p>An animated overview of GPS spoofing and its detection, shown for a medical delivery UAV and a search and rescue swarm. It is a simplified visual simulation for information only. It is not realistic and it is not the experimental work of this research. <a href="demo/" target="_blank" rel="noopener">Open the interactive demo</a></p>
 </section>
 
 <section id="publications">
@@ -159,30 +174,25 @@ footer{max-width:46rem;padding-top:4rem;color:var(--muted);font-size:.9rem}
 
 <section id="teaching">
  <h2>Teaching</h2>
- <h3>South East Technological University, part time teaching work (3 semesters)</h3>
+ <h3>South East Technological University, part time lecturer (Jan 2024 to May 2026)</h3>
  <ul class="plain">
-  <li>Assignment evaluation and grading for the Secure Programming and Scripting course, using Moodle and Slack for course support and student communication.</li>
+  <li>Lab demonstrations, assignment evaluation, and grading for the Secure Programming and Scripting course, using Moodle and Slack for course support and student communication.</li>
  </ul>
- <h3>SZABIST University Pakistan, lecturer in computer science (Sep 2017 to Jan 2023, 5 years 4 months)</h3>
+ <h3>SZABIST University Pakistan, lecturer in computer science (Sep 2017 to Jan 2023)</h3>
  <p>Courses taught: Network Security and Encryption, Computer Architecture, Digital Logic Design, Professional Practices, Wireless and Mobile Technologies, Operating Systems, System Administration, Digital Signal Processing, Data Communication, Routing and Switching, Artificial Intelligence, Calculus, and Analytical Geometry.</p>
  <ul class="plain">
-  <li>Used ZABDESK (Moodle) for course management, teaching material, assignments, and student communication.</li>
+  <li>Used Moodle for course management, teaching material, assignments, and student communication.</li>
   <li>Gained strong experience in online teaching and the use of teaching aids during COVID and afterwards.</li>
+  <li>Member of the Board of Studies: student consultation, course evaluation, assignments, exams, question paper development, and academic records.</li>
+  <li>Member of the Curriculum Design Committee, contributing to curriculum discussions and proposals.</li>
+  <li>Worked closely on programme accreditation reports and was part of the core team when the degree programme received accreditation from the awarding body (NCEAC).</li>
   <li>Member of the Departmental Annual Self Assessment Report team.</li>
-  <li>Member of the convocation committee.</li>
   <li>Cluster Head for the Computer Engineering and Information Technology cluster, and supporting faculty for the Telecommunication and Networking and Automation Control and Intelligent Systems clusters: exam paper review, moderation, marking checks, and faculty guidance.</li>
   <li>IEEE student branch adviser.</li>
   <li>Member of the organising committee for national and international research conferences.</li>
  </ul>
- <h3>Module and programme development</h3>
- <ul class="plain">
-  <li>Head of the Digital Logic Design lab. Besides teaching the course, I prepared the lab manuals for Digital Logic Design, Operating Systems, and Computer Networking, delivered the labs, and guided students in designing hardware projects.</li>
-  <li>Member of the Board of Studies: student consultation, course evaluation, assignments, exams, question paper development, and academic records.</li>
-  <li>Member of the Curriculum Design Committee, contributing to curriculum discussions and proposals.</li>
-  <li>Worked on the programme accreditation form.</li>
- </ul>
  <h3>Workshops conducted</h3>
- <p>I conducted 10 workshops and seminars and was part of the core team that arranged software and hardware exhibitions. Examples: Cisco Packet Tracer, Introduction to Python Programming (installation and basic libraries), and Recommendation System using Machine Learning, each a one day workshop.</p>
+ <p>I conducted 10 workshops and seminars and organised FYP exhibitions. Examples: Cisco Packet Tracer, Introduction to Python Programming (installation and basic libraries), and Recommendation System using Machine Learning, each a one day workshop.</p>
  <h3>Teaching training during the PhD</h3>
  <p>Practical Pedagogy for Researchers (see Training below).</p>
 </section>
@@ -190,21 +200,14 @@ footer{max-width:46rem;padding-top:4rem;color:var(--muted);font-size:.9rem}
 <section id="supervision">
  <h2>Supervision</h2>
  <h3>South East Technological University</h3>
- <p>Two undergraduate student final year projects supervised for one semester.</p>
+ <p>Two student projects supervised.</p>
  <ul class="plain">
   <li>Hydrate Mate App</li>
   <li>Digital Memorials</li>
  </ul>
  <h3>SZABIST University Pakistan</h3>
- <p>More than 20 final year projects supervised, with weekly guidance on project management, report writing, deliverables, final thesis preparation, project delivery, and evaluation seminars.</p>
- <h3>Final Year Project Coordinator</h3>
- <ul class="plain">
-  <li>Had students prepare the Software Requirements Specification (SRS) and Software Design Specification (SDS) reports for their projects.</li>
-  <li>Followed up every project with the department.</li>
-  <li>Arranged the project evaluations and exams, assigned the evaluation panels, and had the final deliverables submitted.</li>
-  <li>Projects from this period received government level funding, listed below.</li>
- </ul>
- <h3>Projects that received government level funding while I was Final Year Project Coordinator</h3>
+ <p>More than 20 final year projects supervised, with weekly guidance on project management, report writing, deliverables, final thesis preparation, project delivery, and evaluation seminars, while serving as Final Year Project Coordinator.</p>
+ <h3>Projects initiated under my supervision that received funding</h3>
  <div class="cols">
   <div class="panel"><h3>ASAAN KISAN: spinach leaf rot spot detection</h3><p>An Android application that detects leaf rot spot disease in spinach from plant images. The dataset has three classes: healthy, infected, and faulty. It was created, trained, tested, and implemented in Python using the deep learning models VGG-19 and VGG-16, then added to Android Studio as a TensorFlow Lite (tflite) model.</p></div>
   <div class="panel"><h3>Masked face recognition using machine learning</h3><p>The project concentrates on the eyes and forehead and uses a pre-trained deep neural network to recognise masked faces more accurately. Implemented with OpenCV and Python.</p></div>
@@ -281,13 +284,13 @@ footer{max-width:46rem;padding-top:4rem;color:var(--muted);font-size:.9rem}
 
 <section id="experience">
  <h2>Experience and education</h2>
- <div class="role"><h3>PhD researcher, Walton Institute, SETU</h3><p class="when">Feb 2023 to present, Waterford, Ireland</p><p>CONNECT Project (Research Ireland, formerly SFI), UAVSec. See Research above.</p></div>
- <div class="role"><h3>Part time teaching work, South East Technological University</h3><p class="when">Part time, 3 semesters, Waterford, Ireland</p><p>Secure Programming and Scripting assessment and grading, and supervision of two undergraduate final year projects for one semester.</p></div>
- <div class="role"><h3>Lecturer in computer science, SZABIST University Pakistan</h3><p class="when">Sep 2017 to Jan 2023 (5 years 4 months), Larkana, Pakistan</p><p>Teaching, Digital Logic Design lab head, curriculum, accreditation form work, cluster leadership, and Final Year Project Coordinator.</p></div>
+ <div class="role"><h3>PhD researcher, Walton Institute, SETU</h3><p class="when">Feb 2023 to present, Waterford, Ireland</p><p>SFI CONNECT Project, UAVSec. See Research above.</p></div>
+ <div class="role"><h3>Lecturer (part time), South East Technological University</h3><p class="when">Jan 2024 to May 2026, Waterford, Ireland</p><p>Secure Programming and Scripting labs, assessment, and project supervision.</p></div>
+ <div class="role"><h3>Lecturer in computer science, SZABIST University Pakistan</h3><p class="when">Sep 2017 to Jan 2023, Larkana, Pakistan</p><p>Teaching, curriculum, accreditation, cluster leadership, and final year project coordination.</p></div>
  <h3>Education</h3>
- <div class="role"><h3>Doctor of Philosophy in Computing, <a href="https://www.wit.ie/" target="_blank" rel="noopener">South East Technological University</a></h3><p class="when">Mar 2023 to present, Waterford, Ireland</p><p>Field: Information and Communication Technologies.</p></div>
- <div class="role"><h3>MS Electrical (Telecommunication) Engineering, <a href="http://mcs.nust.edu.pk/" target="_blank" rel="noopener">Military College of Signals (MCS), NUST</a></h3><p class="when">Sep 2013 to Jun 2017, Islamabad, Pakistan</p><p>Wireless communication and signal processing: coding and compression techniques, channel modelling, Hidden Markov Models, Viterbi decoding, and digital and optical communication systems. Coursework included Advanced Digital Communication Systems, Information and Coding Theory, Advanced Digital Signal Processing, Stochastic Process, Advanced Digital Wireless Communications, Optical Communication Systems, Time Frequency Analysis, and Applied Signal Processing.</p></div>
- <div class="role"><h3>BE Telecommunication Engineering, <a href="https://www.muet.edu.pk/" target="_blank" rel="noopener">Mehran University of Engineering and Technology</a></h3><p class="when">Jan 2008 to Dec 2011, Jamshoro, Pakistan</p><p>Thesis: Medium Access Control for Next Generation Optical Networks. We designed a protocol for throughput control of NGN optical networks to maintain throughput and provide better QoS to users.</p></div>
+ <div class="role"><h3>Doctor of Philosophy in Computing, <a href="https://www.wit.ie/" target="_blank" rel="noopener">South East Technological University</a></h3><p class="when">Mar 2023 to present, Waterford, Ireland</p><p>Thesis: Artificial Intelligence enabled UAV Cybersecurity. Field: Information and Communication Technologies.</p></div>
+ <div class="role"><h3>MS Electrical (Telecommunication) Engineering, <a href="http://mcs.nust.edu.pk/" target="_blank" rel="noopener">Military College of Signals (MCS), NUST</a></h3><p class="when">Sep 2013 to Jun 2017, Islamabad, Pakistan. Final grade 3.2</p><p>Wireless communication and signal processing: coding and compression techniques, channel modelling, Hidden Markov Models, Viterbi decoding, and digital and optical communication systems. Coursework included Advanced Digital Communication Systems, Information and Coding Theory, Advanced Digital Signal Processing, Stochastic Process, Advanced Digital Wireless Communications, Optical Communication Systems, Time Frequency Analysis, and Applied Signal Processing.</p></div>
+ <div class="role"><h3>BE Telecommunication Engineering, <a href="https://www.muet.edu.pk/" target="_blank" rel="noopener">Mehran University of Engineering and Technology</a></h3><p class="when">Jan 2008 to Dec 2011, Jamshoro, Pakistan. Final grade 3.2</p><p>Thesis: Medium Access Control for Next Generation Optical Networks. We designed a protocol for throughput control of NGN optical networks to maintain throughput and provide better QoS to users.</p></div>
 </section>
 
 <section id="skills">
@@ -305,9 +308,9 @@ footer{max-width:46rem;padding-top:4rem;color:var(--muted);font-size:.9rem}
 <section id="contact">
  <h2>Contact</h2>
  <p>Email: iftikhar.tahiri@gmail.com<br>SETU email: muhammad-iftikhar.umrani@setu.ie</p>
- <p><a href="https://www.linkedin.com/in/iftikharumrani" target="_blank" rel="noopener">LinkedIn</a><br><a href="https://scholar.google.com/citations?user=FvtzXm4AAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a><br><a href="https://orcid.org/0009-0002-3042-6072" target="_blank" rel="noopener">ORCID 0009-0002-3042-6072</a><br><a href="https://waltoninstitute.ie/about/staff/muhammad-iftikhar-umrani" target="_blank" rel="noopener">Walton Institute staff page</a></p>
+ <p><a href="https://www.linkedin.com/in/iftikharumrani" target="_blank" rel="noopener">LinkedIn</a><br><a href="https://waltoninstitute.ie/about/staff/muhammad-iftikhar-umrani" target="_blank" rel="noopener">Walton Institute staff page</a></p>
 </section>
-<footer>Iftikhar Umrani, Waterford, Ireland.</footer>
+<footer>Muhammad Iftikhar Umrani, Waterford, Ireland.</footer>
 </main>
 </div>
 <script>

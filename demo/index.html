@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPS Spoofing and AI Decisions: Interactive Overview</title>
+<meta name="claude:search" content="An interactive research overview about GPS spoofing of UAVs, shown as an animated map. The viewer steps through normal flight, a spoofing attack and spoofing detection for a medical delivery UAV and for a search and rescue swarm, and can change the attack strength, ask the room a question and click items for explanations. Dark presentation style with keyboard shortcuts, similar to a conference demo.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070d1a; --panel:#101a31; --panel2:#17274a; --line:#2a3b61;
+  --text:#f4f7fb; --muted:#9db0cf; --blue:#4cc9f0; --green:#2ee59d;
+  --red:#ff5d6c; --amber:#ffb703; --violet:#b388ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--text);
+  background:radial-gradient(1200px 600px at 15% -10%,#14305a 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#2a1650 0%,transparent 55%),var(--bg);
+  display:flex;flex-direction:column;gap:12px;padding:14px 20px;min-height:100vh;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,rgba(23,39,74,.9),rgba(16,26,49,.9));
+  border:1px solid var(--line);border-radius:16px;padding:12px 18px;
+}
+.brand h1{font-size:1.3rem;font-weight:800;letter-spacing:-.01em}
+.brand h1 span{background:linear-gradient(90deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{font-size:.88rem;color:var(--muted);margin-top:2px}
+.tabs{display:flex;gap:6px;background:#0a1226;padding:5px;border-radius:12px;border:1px solid var(--line)}
+.tab{border:0;background:transparent;color:var(--muted);padding:9px 15px;border-radius:9px;font-weight:700;font-size:.93rem;transition:.2s}
+.tab.on{background:linear-gradient(135deg,var(--blue),#7bdcf7);color:#06121f}
+.tools{display:flex;gap:6px}
+.chip-btn{border:1px solid var(--line);background:#0a1226;border-radius:10px;padding:8px 12px;font-size:.82rem;color:var(--muted);font-weight:600}
+.chip-btn:hover{color:var(--text);border-color:#3b5288}
+.chip-btn.on{color:#06121f;background:var(--amber);border-color:var(--amber)}
+
+.stage{
+  position:relative;flex:1;min-height:600px;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:#091226;box-shadow:0 20px 60px rgba(0,0,0,.45);
+}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.status{
+  position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:9px;
+  background:rgba(7,13,26,.82);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem;backdrop-filter:blur(6px);
+}
+.status i{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 currentColor;animation:ping 1.6s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:.8rem;padding:2px 6px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend b{display:inline-block;width:22px;height:0;border-top:3px solid}
+.meters{
+  position:absolute;left:14px;bottom:78px;width:260px;background:rgba(7,13,26,.84);border:1px solid var(--line);
+  border-radius:14px;padding:11px 13px;font-size:.78rem;backdrop-filter:blur(6px);
+}
+.meters h4{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.meter{margin-bottom:8px}
+.meter label{display:flex;justify-content:space-between;margin-bottom:3px}
+.bar{position:relative;height:8px;border-radius:6px;background:#1a2745;overflow:hidden}
+.bar span{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .25s}
+.bar em{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;opacity:.8}
+.follow{margin-top:4px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted)}
+.follow b{color:var(--text)}
+.caption{
+  position:absolute;left:14px;right:14px;bottom:14px;background:rgba(7,13,26,.88);border:1px solid var(--line);
+  border-left:4px solid var(--blue);border-radius:12px;padding:12px 16px;font-size:1.08rem;line-height:1.4;min-height:54px;
+  backdrop-filter:blur(6px);transition:border-color .3s;
+}
+body.big .caption{font-size:1.45rem}
+.tip{
+  position:absolute;z-index:6;max-width:290px;background:#0a1226;border:1px solid var(--blue);border-radius:12px;padding:11px 13px;
+  font-size:.88rem;line-height:1.4;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none
+}
+.tip b{display:block;margin-bottom:3px;color:var(--blue)}
+
+.dock{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;
+}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{border:1px solid #3a4c76;background:#0a1226;border-radius:10px;padding:9px 13px;font-weight:700;font-size:.9rem;transition:.2s}
+.step.on.s1{background:var(--green);color:#042a19;border-color:var(--green)}
+.step.on.s2{background:var(--red);color:#2d0309;border-color:var(--red)}
+.step.on.s3{background:var(--amber);color:#2f1f00;border-color:var(--amber)}
+.timeline{flex:1;min-width:260px;position:relative;padding-top:4px}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;background:transparent}
+.markers{position:relative;height:46px}
+.mk{
+  position:absolute;transform:translateX(-50%);top:0;border:0;background:transparent;color:var(--muted);font-size:.68rem;line-height:1.15;
+  max-width:110px;white-space:nowrap;text-align:center;padding:0 2px
+}
+.mk::before{content:"";display:block;width:2px;height:7px;background:var(--blue);margin:0 auto 2px}
+.mk:hover{color:var(--text)}
+.transport{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ctrl{background:var(--panel2);border:0;border-radius:8px;padding:8px 12px;font-weight:700;font-size:.86rem}
+.ctrl:hover{background:#243b6b}
+.ctrl.on{background:var(--blue);color:#06121f}
+.strength{display:flex;flex-direction:column;gap:2px;min-width:230px;font-size:.78rem;color:var(--muted)}
+.strength b{color:var(--text)}
+
+.notes{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+@media (max-width:900px){.notes{grid-template-columns:1fr}.meters{display:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 17px}
+.label{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;font-weight:800;margin-bottom:6px}
+.card p{font-size:1.02rem;line-height:1.5;color:#e9eefb}
+body.big .card p{font-size:1.3rem}
+.ask{margin-top:10px;display:inline-block;background:var(--amber);color:#2f1f00;border:0;border-radius:9px;padding:8px 14px;font-weight:800;font-size:.86rem}
+
+.modal{position:absolute;inset:0;z-index:8;background:rgba(4,8,18,.82);display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:18px}
+.modal.on{display:flex}
+.sheet{width:min(640px,100%);background:#0d1830;border:1px solid var(--blue);border-radius:18px;padding:22px 24px;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+.sheet h3{font-size:1.25rem;margin-bottom:4px}
+.sheet .sub{color:var(--muted);font-size:.86rem;margin-bottom:14px}
+.opt{display:flex;align-items:center;gap:12px;background:#13213f;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px}
+.opt.right{border-color:var(--green);background:#0f2b25}
+.opt .nm{flex:1;font-weight:700}
+.opt .ct{min-width:34px;text-align:center;font-size:1.3rem;font-weight:800}
+.opt button{background:var(--panel2);border:0;border-radius:8px;width:36px;height:36px;font-size:1.2rem;font-weight:800}
+.reveal{display:none;margin-top:6px;padding:11px 13px;border-radius:10px;background:#0f2b25;border:1px solid var(--green);font-size:.92rem;line-height:1.4}
+.row{display:flex;gap:8px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap}
+.btn{border:0;border-radius:9px;padding:9px 15px;font-weight:800;background:var(--panel2)}
+.btn.go{background:var(--blue);color:#06121f}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.92rem}
+.keys kbd{background:#1a2a4d;border:1px solid #3a4c76;border-radius:6px;padding:1px 8px;font-family:inherit;font-weight:700;text-align:center}
+
+body.clean header,body.clean .notes,body.clean .legend{display:none}
+body.clean .stage{min-height:calc(100vh - 150px)}
+body.clean{padding:8px}
+.badge{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;display:none;padding:9px 18px;border-radius:999px;font-weight:800;font-size:1rem;color:#06121f;box-shadow:0 8px 30px rgba(0,0,0,.45);animation:pop .5s ease-out;white-space:nowrap}
+.badge.s2{background:var(--red);color:#2d0309}
+.badge.s3{background:var(--amber);color:#2f1f00}
+body.big .badge{font-size:1.3rem}
+@keyframes pop{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+body.clean #exit-btn{display:block!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1><span>How Invisible GPS Tricks Fool Smart AI Systems</span></h1>
+    <p>Interactive Research Overview &bull; SETU Doctoral Colloquium</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Scenario">
+    <button class="tab on" id="tab-delivery" role="tab" onclick="setScenario('delivery')">1. Medical Delivery UAV</button>
+    <button class="tab" id="tab-swarm" role="tab" onclick="setScenario('swarm')">2. Search &amp; Rescue Swarm</button>
+  </div>
+  <div class="tools">
+    <button class="chip-btn" id="big-btn" onclick="toggleBig()" title="Larger text for the projector (T)">Large text</button>
+    <button class="chip-btn" id="clean-btn" onclick="toggleClean()" title="Hide the controls (H)">Clean view</button>
+    <button class="chip-btn" onclick="openHelp()" title="Keyboard shortcuts (?)">Shortcuts</button>
+  </div>
+</header>
+
+  <div class="legend">
+    <div><b style="border-color:#2ee59d"></b> Original satellite signals</div>
+    <div><b style="border-color:#ff5d6c"></b> False satellite signals</div>
+    <div><b style="border-color:#4cc9f0;border-top-style:dashed"></b> Where the victim UAV believes it is</div>
+    <div><b style="border-color:#ffb703;border-top-style:dotted"></b> Detection and isolation</div>
+    <div style="color:var(--muted)">Click any item on the map for an explanation.</div>
+  </div>
+<div class="stage" id="stage">
+  <canvas id="sim" role="img" aria-label="Animated map of the UAV and satellite signals"></canvas>
+  <div class="status" id="status"><i></i><span id="status-text">Normal operation</span></div>
+  <div class="meters">
+    <h4>Signals at the victim UAV antenna (illustration)</h4>
+    <div class="meter"><label><span>Original satellite signals</span><span id="m-orig">50</span></label><div class="bar"><span id="b-orig" style="background:var(--green);width:50%"></span></div></div>
+    <div class="meter"><label><span>False satellite signals</span><span id="m-false">0</span></label><div class="bar"><span id="b-false" style="background:var(--red);width:0%"></span><em style="left:50%" title="Original signal level"></em></div></div>
+    <div class="follow">The victim UAV follows: <b id="m-follow">Original satellite signals</b></div>
+  </div>
+  <div class="caption" id="caption" aria-live="polite"></div>
+  <div class="badge" id="badge" aria-live="polite"></div>
+  <div class="tip" id="tip"></div>
+  <button class="chip-btn" id="exit-btn" onclick="toggleClean();try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}" style="display:none;position:absolute;top:14px;right:14px;z-index:7">Exit full view</button>
+
+  <div class="modal" id="poll">
+    <div class="sheet">
+      <h3 id="poll-q"></h3>
+      <div class="sub">Raise your hand for an option.</div>
+      <div id="poll-opts"></div>
+      <div class="reveal" id="poll-reveal"></div>
+      <div class="row">
+        <button class="btn" onclick="pollReset()">Reset counts</button>
+        <button class="btn go" onclick="pollReveal()">Reveal the answer</button>
+        <button class="btn" onclick="closeModal('poll')">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="help">
+    <div class="sheet">
+      <h3>Keyboard shortcuts</h3>
+      <div class="sub">For presenting without touching the mouse.</div>
+      <div class="keys">
+        <kbd>Space</kbd><span>Play or pause</span>
+        <kbd>R</kbd><span>Replay the current step</span>
+        <kbd>1 2 3</kbd><span>Normal operation, spoofing attack, spoofing detection</span>
+        <kbd>S</kbd><span>Switch between the two scenarios</span>
+        <kbd>&larr; &rarr;</kbd><span>Move back or forward in time</span>
+        <kbd>Q</kbd><span>Ask the room a question</span>
+        <kbd>T</kbd><span>Large text</span>
+        <kbd>H</kbd><span>Clean view, hides the controls</span>
+        <kbd>F</kbd><span>Full screen</span>
+        <kbd>Esc</kbd><span>Close this window</span>
+      </div>
+      <div class="row"><button class="btn go" onclick="closeModal('help')">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="dock">
+  <div class="steps">
+    <button class="step s1 on" id="btn-s1" onclick="setStep(1)">Step 1: Normal operation</button>
+    <button class="step s2" id="btn-s2" onclick="setStep(2)">Step 2: Spoofing attack</button>
+    <button class="step s3" id="btn-s3" onclick="setStep(3)">Step 3: Spoofing detection</button>
+  </div>
+  <div class="timeline">
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time in the animation">
+    <div class="markers" id="markers"></div>
+  </div>
+  <div class="transport">
+    <button class="ctrl" id="play" onclick="togglePlay()">Pause</button>
+    <button class="ctrl" onclick="replay()">Replay</button>
+    <button class="ctrl spd" id="sp-05" onclick="setSpeed(.5)">0.5x</button>
+    <button class="ctrl spd on" id="sp-1" onclick="setSpeed(1)">1x</button>
+    <button class="ctrl spd" id="sp-15" onclick="setSpeed(1.5)">1.5x</button>
+  </div>
+  <div class="strength">
+    <span>Strength of the false satellite signals: <b id="str-val">80</b></span>
+    <input type="range" id="strength" min="0" max="100" value="80" aria-label="Strength of the false satellite signals">
+    <span id="str-note">Above the original level, the victim UAV follows the false signals.</span>
+  </div>
+</div>
+
+<div class="notes">
+  <div class="card">
+    <div class="label" style="color:var(--blue)" id="comm-title">Normal Operation</div>
+    <p id="comm-text"></p>
+  </div>
+  <div class="card">
+    <div class="label" style="color:var(--amber)">Audience Question</div>
+    <p id="question-text"></p>
+    <button class="ask" onclick="openPoll()">Short question (Q)</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const canvas = document.getElementById('sim');
+const ctx = canvas.getContext('2d');
+const stage = document.getElementById('stage');
+const $ = id => document.getElementById(id);
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const ORIG = 50;   // illustration only: strength of the original satellite signals on the slider scale
+
+const S = { scenario: 'delivery', step: 1, speed: 1, playing: true, t: 0, strength: 80, big: false, clean: false };
+
+/* ---------------- text content ---------------- */
+const TEXT = {
+  delivery: {
+    1: { title: 'Normal Operation',
+         text: 'Satellites send original satellite signals to the victim UAV. Its onboard AI believes its position and flies vital medical supplies safely from Hospital A to Hospital B.',
+         q: 'If a UAV uses advanced AI to fly itself, what happens when the satellite signals it relies on are silently replaced by false ones?' },
+    2: { title: 'Spoofing Attack',
+         text: 'An attacker sends stronger false satellite signals. Both sets of signals mix at the antenna. The victim UAV’s AI still thinks it is flying straight to Hospital B, while it physically heads to the attacker’s drop zone.',
+         q: 'Notice how the victim UAV’s screen shows zero errors. How could an AI know it is being fooled if the false satellite signals look like the original ones?' },
+    3: { title: 'Spoofing Detection (My Research)',
+         text: 'My research spots the small physical clash where the original and false satellite signals overlap. The victim UAV flags “Hey, something is wrong here!”, ignores the false satellite signals, and reaches Hospital B safely.',
+         q: 'Can we catch these invisible signal collisions early without adding heavy, expensive military hardware?' }
+  },
+  swarm: {
+    1: { title: 'Normal Swarm Rescue',
+         text: 'Three rescue UAVs fly in a spaced formation using original satellite signals, sharing data to search the rescue zone and locate a missing person.',
+         q: 'In a connected UAV team, what happens if an attacker only spoofs ONE UAV instead of the whole group?' },
+    2: { title: 'Swarm Spoofing Domino Effect',
+         text: 'The attacker spoofs only UAV-1. UAV-1 believes the missing person has moved and broadcasts a false alert to UAV-2 and UAV-3. The entire swarm then leaves the missing person behind.',
+         q: 'Why did the honest UAVs (UAV-2 and UAV-3) follow a false path even though their own satellite signals were never attacked?' },
+    3: { title: 'Detection and Swarm Protection',
+         text: 'UAV-1 detects the signal overlap mid-flight, raises “Hey, something is wrong here!”, and holds safely in isolation. The false message is blocked, so UAV-2 and UAV-3 complete the rescue mission.',
+         q: 'How does protecting the raw physical signal protect trust across an entire AI network?' }
+  }
+};
+
+/* live captions: the last entry whose "from" is not later than the time is shown */
+function captions(sc, step, ok) {
+  if (sc === 'delivery') {
+    if (step === 1) return [[0, 'The original satellite signals reach the victim UAV. It follows its route to Hospital B.'], [.92, 'The victim UAV arrives at Hospital B.']];
+    if (step === 2) return ok
+      ? [[0, 'The original satellite signals guide the victim UAV along its route.'],
+         [.22, 'The attacker starts sending false satellite signals. At the antenna the two sets of signals mix.'],
+         [.32, 'The false satellite signals now win. The victim UAV leaves its route, but its screen shows no errors.'],
+         [.92, 'The victim UAV lands at the attacker’s drop zone while it believes it is at Hospital B.']]
+      : [[0, 'The original satellite signals guide the victim UAV along its route.'],
+         [.22, 'The attacker sends false satellite signals, but they are weaker than the original ones. The victim UAV keeps its route.'],
+         [.92, 'The victim UAV reaches Hospital B. This attack failed.']];
+    return [[0, 'The victim UAV flies with the original satellite signals. Its detector watches the incoming signals.'],
+            [.25, 'The detector finds the overlap between the original and false satellite signals and raises an alert.'],
+            [.75, 'The victim UAV ignores the false satellite signals and keeps its route.'],
+            [.95, 'The victim UAV reaches Hospital B safely.']];
+  }
+  if (step === 1) return [[0, 'Three rescue UAVs fly in formation with original satellite signals and share their data.'], [.92, 'The swarm reaches the rescue zone and searches for the missing person.']];
+  if (step === 2) return ok
+    ? [[0, 'Three rescue UAVs fly in formation with original satellite signals and share their data.'],
+       [.35, 'The attacker sends false satellite signals to UAV-1 only. UAV-1 now believes the missing person has moved.'],
+       [.43, 'UAV-1 broadcasts a false alert. UAV-2 and UAV-3 follow it, although their own satellite signals were never attacked.'],
+       [.92, 'The whole swarm has left the missing person behind.']]
+    : [[0, 'Three rescue UAVs fly in formation with original satellite signals and share their data.'],
+       [.35, 'The false satellite signals are weaker than the original ones, so UAV-1 keeps its route and the swarm is not affected.'],
+       [.92, 'The swarm reaches the rescue zone. This attack failed.']];
+  return [[0, 'Three rescue UAVs fly in formation with original satellite signals and share their data.'],
+          [.35, 'UAV-1 detects the overlap, says “Hey, something is wrong here!” and holds in isolation.'],
+          [.5, 'The false message is blocked, so UAV-2 and UAV-3 continue their search.'],
+          [.95, 'UAV-2 and UAV-3 complete the rescue mission.']];
+}
+
+function markers(sc, step, ok) {
+  if (sc === 'delivery') {
+    if (step === 1) return [[0, 'Take off'], [1, 'Arrival']];
+    if (step === 2) return ok ? [[0, 'Original signals only'], [.22, 'False signals start'], [.32, 'Leaves its route'], [1, 'Attacker’s drop zone']] : [[0, 'Original signals only'], [.22, 'False signals start'], [1, 'Attack fails']];
+    return [[0, 'Take off'], [.25, 'Overlap flagged'], [.75, 'Alert ends'], [1, 'Arrival']];
+  }
+  if (step === 1) return [[0, 'Launch'], [1, 'Rescue zone']];
+  if (step === 2) return ok ? [[0, 'Launch'], [.35, 'UAV-1 spoofed'], [.43, 'False alert sent'], [1, 'Missing person left']] : [[0, 'Launch'], [.35, 'Attack too weak'], [1, 'Rescue zone']];
+  return [[0, 'Launch'], [.35, 'UAV-1 isolated'], [.5, 'Message blocked'], [1, 'Rescue done']];
+}
+
+const TIPS = {
+  sat: ['Satellite', 'Satellites send the original satellite signals. A UAV uses several of them at once to work out where it is.'],
+  attacker: ['Attacker', 'The attacker sends false satellite signals. If they are stronger than the original ones at the antenna, the victim UAV can follow them.'],
+  victim: ['Victim UAV', 'The victim UAV believes the position it works out from the signals it receives. Its screen shows no errors, even when that position is wrong.'],
+  ghost: ['Where the victim UAV believes it is', 'This is the position the victim UAV thinks it has. It is different from where the UAV physically is.'],
+  hospA: ['Hospital A', 'The start of the medical delivery route.'],
+  hospB: ['Hospital B', 'The intended destination of the medical supplies.'],
+  drop: ['Attacker’s drop zone', 'The place where the attacker wants the victim UAV to land.'],
+  base: ['Launch base', 'The three rescue UAVs start here.'],
+  zone: ['Rescue zone', 'The area where the missing person is.'],
+  empty: ['Empty area', 'The false alert points the swarm to this place, where there is nobody.'],
+  uav: ['Rescue UAV', 'Each UAV uses satellite signals for its position and shares what it finds with the other two.']
+};
+
+const POLLS = {
+  delivery: { q: 'Where will the victim UAV land?', opts: ['At Hospital B', 'At the attacker’s drop zone', 'It turns back to Hospital A'], ans: 1,
+              why: 'It lands at the attacker’s drop zone, while its screen shows no errors. Press Step 2 to watch it.' },
+  swarm: { q: 'Only UAV-1 is attacked. Which UAVs fly to the empty area?', opts: ['Only UAV-1', 'UAV-1 and one other', 'All three'], ans: 2,
+           why: 'All three. Only UAV-1 is attacked, but its false alert makes UAV-2 and UAV-3 follow it to the empty area. Press Step 2 to watch it.' }
+};
+const pollCounts = { delivery: [0, 0, 0], swarm: [0, 0, 0] };
+
+/* ---------------- scene frames ---------------- */
+function pathPoint(sc, step, ok, w, h, u, idx) {
+  // returns the physical position of a UAV (idx for the swarm) at progress u
+  if (sc === 'delivery') {
+    const a = { x: w * .12, y: h * .46 }, b = { x: w * .86, y: h * .26 }, d = { x: w * .84, y: h * .68 };
+    const hj = .32, split = { x: lerp(a.x, b.x, hj), y: lerp(a.y, b.y, hj) };
+    if (step === 2 && ok) {
+      if (u < hj) return { x: lerp(a.x, split.x, u / hj), y: lerp(a.y, split.y, u / hj) };
+      const v = (u - hj) / (1 - hj);
+      return { x: lerp(split.x, d.x, v), y: lerp(split.y, d.y, v) };
+    }
+    return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) };
+  }
+  const base = { x: w * .13, y: h * .42 }, zone = { x: w * .83, y: h * .3 }, wrong = { x: w * .81, y: h * .66 };
+  const off = [{ dx: 0, dy: -.095 * h }, { dx: -.05 * w, dy: .03 * h }, { dx: -.016 * w, dy: .13 * h }][idx];
+  const spoof = .35, turn = idx === 0 ? spoof : spoof + .08;
+  if (step === 2 && ok) {
+    const sx = lerp(base.x, zone.x, turn) + off.dx, sy = lerp(base.y, zone.y, turn) + off.dy;
+    if (u < turn) return { x: lerp(base.x + off.dx, sx, u / turn), y: lerp(base.y + off.dy, sy, u / turn) };
+    const v = (u - turn) / (1 - turn);
+    return { x: lerp(sx, wrong.x + off.dx * .7, v), y: lerp(sy, wrong.y + off.dy * .7, v) };
+  }
+  if (step === 3 && idx === 0) {
+    const p = Math.min(u, .35);
+    return { x: lerp(base.x, zone.x, p) + off.dx, y: lerp(base.y, zone.y, p) + off.dy - (u > .35 ? .035 * h : 0) };
+  }
+  return { x: lerp(base.x, zone.x, u) + off.dx, y: lerp(base.y, zone.y, u) + off.dy };
+}
+
+function frame(w, h, time) {
+  const sc = S.scenario, step = S.step, t = S.t, ok = S.strength >= ORIG;
+  const f = { pins: [], atk: null, uavs: [], beams: [], ghosts: [], trails: [], bubbles: [], rings: [], packets: [], hits: [], quarantine: null };
+  const sw = Math.sin(time * .0003) * w * .012;
+  f.sats = [[.22, 92, 'Satellite 1'], [.5, 82, 'Satellite 2'], [.78, 92, 'Satellite 3']].map(([fx, y, n], i) => ({ x: w * fx + sw * (i % 2 ? -1 : 1), y, name: n }));
+  const atkPos = sc === 'delivery' ? { x: w * .46, y: h * .7 } : { x: w * .42, y: h * .7 };
+  f.atk = { x: atkPos.x, y: atkPos.y, active: step >= 2 };
+  let status = ['Normal operation', '#2ee59d'], capColor = '#4cc9f0';
+
+  if (sc === 'delivery') {
+    const a = { x: w * .12, y: h * .46 }, b = { x: w * .86, y: h * .26 }, d = { x: w * .84, y: h * .68 };
+    f.pins = [{ ...a, t: 'Hospital A', s: 'Start', c: '#4cc9f0', i: 'H+', k: 'hospA' }, { ...b, t: 'Hospital B', s: 'Intended destination', c: '#2ee59d', i: 'H+', k: 'hospB' },
+              { ...d, t: 'Attacker’s drop zone', s: 'Where the attacker wants it to land', c: '#ff5d6c', i: '!', k: 'drop' }];
+    f.route = [a, b];
+    const pos = pathPoint(sc, step, ok, w, h, t, 0);
+    const believed = { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) };
+    const attackOn = step >= 2 && t >= .22;
+    const taken = step === 2 && ok && t >= .32;
+    const alert = step === 3 && t >= .25 && t <= .75;
+    let col = '#2ee59d', label = 'Victim UAV';
+    if (taken) { col = '#ff5d6c'; label = 'Victim UAV (taken over)'; }
+    if (alert) { col = '#ffb703'; label = 'Spoofing blocked!'; }
+    f.sats.forEach(s => f.beams.push({ x1: s.x, y1: s.y + 15, x2: pos.x, y2: pos.y, c: '#2ee59d', a: step === 3 ? .5 : .38, dash: true, pulse: 1 }));
+    if (attackOn) f.beams.push({ x1: f.atk.x, y1: f.atk.y - 14, x2: pos.x, y2: pos.y, c: '#ff5d6c', a: step === 2 && ok ? .9 : .6, dash: step === 3 || !ok, pulse: -1 });
+    if (step === 2 && ok && t >= .22) f.ghosts.push({ ...believed, from: pos });
+    if (alert) { f.bubbles.push({ x: pos.x, y: pos.y, text: 'Hey, something is wrong here!', c: '#ffb703' }); f.rings.push({ x: pos.x, y: pos.y, u: clamp((t - .25) / .2, 0, 1) }); }
+    f.uavs.push({ ...pos, label, color: col, k: 'victim' });
+    const tr = []; for (let i = 0; i <= 36; i++) tr.push(pathPoint(sc, step, ok, w, h, t * i / 36, 0));
+    f.trails.push({ pts: tr, c: taken ? '#ff5d6c' : '#2ee59d' });
+    if (step === 2) status = taken ? ['The victim UAV has been taken over', '#ff5d6c'] : (attackOn ? (ok ? ['Attack starting', '#ffb703'] : ['Attack too weak to work', '#ffb703']) : ['Normal operation', '#2ee59d']);
+    if (step === 3) status = alert ? ['Overlap flagged: spoofing blocked', '#ffb703'] : ['Protected by detection', '#2ee59d'];
+    capColor = status[1];
+    f.meter = { attack: attackOn, follow: step === 3 && t >= .25 ? 'original' : (attackOn && ok ? 'false' : 'original') };
+  } else {
+    const base = { x: w * .13, y: h * .42 }, zone = { x: w * .83, y: h * .3 }, wrong = { x: w * .81, y: h * .66 };
+    f.pins = [{ ...base, t: 'Launch base', s: 'Swarm start', c: '#4cc9f0', i: 'HQ', k: 'base' }, { ...zone, t: 'Rescue zone', s: 'Missing person', c: '#2ee59d', i: 'SOS', k: 'zone' },
+              { ...wrong, t: 'Empty area', s: 'False coordinates', c: '#ff5d6c', i: 'X', k: 'empty' }];
+    f.zone = zone;
+    const spoof = .35, names = ['UAV-1', 'UAV-2', 'UAV-3'];
+    const P = [0, 1, 2].map(i => pathPoint(sc, step, ok, w, h, t, i));
+    // UAVs 2 and 3 in step 2 follow the false alert after UAV-1 is taken over
+    const attackOn = step >= 2 && t >= spoof * .75;
+    const taken = step === 2 && ok && t >= spoof;
+    const iso = step === 3 && t >= spoof;
+    for (let i = 0; i < 3; i++) {
+      let col = '#2ee59d', label = names[i];
+      if (step === 2 && ok && t >= (i === 0 ? spoof : spoof + .08)) { col = '#ff5d6c'; if (i === 0) label = 'UAV-1 (spoofed)'; }
+      if (step === 3) { if (i === 0 && iso) { col = '#ffb703'; label = 'UAV-1 (isolated)'; } else if (i > 0) label = names[i] + ' (mission active)'; }
+      f.uavs.push({ ...P[i], label, color: col, k: 'uav', up: i === 0 });
+      const tr = []; for (let j = 0; j <= 30; j++) tr.push(pathPoint(sc, step, ok, w, h, t * j / 30, i));
+      f.trails.push({ pts: tr, c: col });
+    }
+    f.sats.forEach(s => f.beams.push({ x1: s.x, y1: s.y + 15, x2: P[0].x, y2: P[0].y, c: '#2ee59d', a: .32, dash: true, pulse: 1 }));
+    if (attackOn) f.beams.push({ x1: f.atk.x, y1: f.atk.y - 14, x2: P[0].x, y2: P[0].y, c: '#ff5d6c', a: step === 2 && ok ? .9 : .6, dash: step === 3 || !ok, pulse: -1 });
+    // links inside the swarm
+    f.links = [[0, 1], [0, 2], [1, 2]];
+    if (step === 2 && ok && t >= spoof && t <= spoof + .25) {
+      f.packets = [[0, 1], [0, 2]].map(([a, b]) => ({ x1: P[a].x, y1: P[a].y, x2: P[b].x, y2: P[b].y }));
+      f.bubbles.push({ x: P[0].x, y: P[0].y - 6, text: 'False alert: missing person moved!', c: '#ff5d6c', hi: 1 });
+    }
+    if (iso) {
+      f.quarantine = { x: P[0].x, y: P[0].y };
+      f.bubbles.push({ x: P[0].x, y: P[0].y - 10, text: 'Hey, something is wrong here!', c: '#ffb703', hi: 1 });
+    }
+    if (step === 2) status = taken ? ['UAV-1 spoofed, swarm misled', '#ff5d6c'] : (attackOn ? (ok ? ['Attack starting', '#ffb703'] : ['Attack too weak to work', '#ffb703']) : ['Normal operation', '#2ee59d']);
+    if (step === 3) status = iso ? ['UAV-1 isolated, swarm protected', '#ffb703'] : ['Protected by detection', '#2ee59d'];
+    capColor = status[1];
+    f.meter = { attack: attackOn, follow: step === 3 && iso ? 'original' : (attackOn && ok ? 'false' : 'original') };
+  }
+  f.status = status; f.capColor = capColor;
+
+  // clickable items
+  f.sats.forEach(s => f.hits.push({ x: s.x, y: s.y, r: 30, k: 'sat' }));
+  f.hits.push({ x: f.atk.x, y: f.atk.y, r: 34, k: 'attacker' });
+  f.pins.forEach(p => f.hits.push({ x: p.x, y: p.y, r: 30, k: p.k }));
+  f.uavs.forEach(u => f.hits.push({ x: u.x, y: u.y, r: 28, k: u.k }));
+  f.ghosts.forEach(g => f.hits.push({ x: g.x, y: g.y, r: 26, k: 'ghost' }));
+  return f;
+}
+
+/* ---------------- drawing ---------------- */
+let W = 0, H = 0, DPR = 1, bgCanvas = null;
+function resize() {
+  const r = stage.getBoundingClientRect();
+  DPR = window.devicePixelRatio || 1;
+  W = r.width; H = r.height;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  bgCanvas = document.createElement('canvas'); bgCanvas.width = W * DPR; bgCanvas.height = H * DPR;
+  const b = bgCanvas.getContext('2d'); b.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = b.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a1a3a'); g.addColorStop(.55, '#0b1630'); g.addColorStop(1, '#07101f');
+  b.fillStyle = g; b.fillRect(0, 0, W, H);
+  // soft land and water shapes
+  b.fillStyle = 'rgba(46,229,157,0.035)'; b.beginPath(); b.ellipse(W * .2, H * .72, W * .22, H * .2, 0, 0, 7); b.fill();
+  b.fillStyle = 'rgba(76,201,240,0.04)'; b.beginPath(); b.ellipse(W * .75, H * .55, W * .25, H * .3, 0, 0, 7); b.fill();
+  b.strokeStyle = 'rgba(80,110,170,0.16)'; b.lineWidth = 1;
+  for (let x = 0; x < W; x += 48) { b.beginPath(); b.moveTo(x, 0); b.lineTo(x, H); b.stroke(); }
+  for (let y = 0; y < H; y += 48) { b.beginPath(); b.moveTo(0, y); b.lineTo(W, y); b.stroke(); }
+  b.strokeStyle = 'rgba(76,201,240,0.07)'; b.lineWidth = 2;
+  for (let i = 1; i < 6; i++) { b.beginPath(); b.ellipse(W * .5, H * 1.1, W * (.2 + i * .13), H * (.18 + i * .12), 0, Math.PI, Math.PI * 2); b.stroke(); }
+}
+window.addEventListener('resize', resize);
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function drawSat(s, k) {
+  ctx.save(); ctx.translate(s.x, s.y);
+  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 36 * k); g.addColorStop(0, 'rgba(76,201,240,.28)'); g.addColorStop(1, 'rgba(76,201,240,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 36 * k, 0, 7); ctx.fill();
+  ctx.fillStyle = '#4cc9f0'; ctx.fillRect(-27 * k, -6 * k, 17 * k, 12 * k); ctx.fillRect(10 * k, -6 * k, 17 * k, 12 * k);
+  ctx.strokeStyle = '#0a1a3a'; ctx.lineWidth = 1; for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-27 * k + i * 5.6 * k, -6 * k); ctx.lineTo(-27 * k + i * 5.6 * k, 6 * k); ctx.moveTo(10 * k + i * 5.6 * k, -6 * k); ctx.lineTo(10 * k + i * 5.6 * k, 6 * k); ctx.stroke(); }
+  ctx.fillStyle = '#e6edf8'; rr(-8 * k, -10 * k, 16 * k, 20 * k, 3 * k); ctx.fill();
+  ctx.strokeStyle = '#4cc9f0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 12 * k, 7 * k, 0, Math.PI); ctx.stroke();
+  ctx.fillStyle = '#c9d6ee'; ctx.font = 'bold ' + 12 * k + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(s.name, 0, -18 * k);
+  ctx.restore();
+}
+function drawAttacker(a, time, k) {
+  ctx.save(); ctx.translate(a.x, a.y);
+  if (a.active) {
+    for (let i = 0; i < 3; i++) {
+      const p = ((time * .0012) + i / 3) % 1;
+      ctx.strokeStyle = 'rgba(255,93,108,' + (.7 * (1 - p)) + ')'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, -14 * k, (10 + p * 44) * k, 0, 7); ctx.stroke();
+    }
+  }
+  ctx.fillStyle = a.active ? '#ff5d6c' : '#64748b';
+  ctx.beginPath(); ctx.moveTo(-15 * k, 18 * k); ctx.lineTo(0, -14 * k); ctx.lineTo(15 * k, 18 * k); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = a.active ? '#ffb4bb' : '#94a3b8'; ctx.beginPath(); ctx.arc(0, -14 * k, 4 * k, 0, 7); ctx.fill();
+  ctx.font = 'bold ' + 13 * k + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Attacker', 0, 36 * k);
+  ctx.restore();
+}
+function drawPin(p, k) {
+  ctx.save(); ctx.translate(p.x, p.y);
+  const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 40 * k); g.addColorStop(0, p.c + '55'); g.addColorStop(1, p.c + '00');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 40 * k, 0, 7); ctx.fill();
+  ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(0, 0, 22 * k, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#0a1226'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#0a1226'; ctx.font = 'bold ' + 13 * k + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.i, 0, 1);
+  ctx.fillStyle = '#f4f7fb'; ctx.font = 'bold ' + 13 * k + 'px sans-serif'; ctx.fillText(p.t, 0, 37 * k);
+  ctx.fillStyle = '#9db0cf'; ctx.font = 11 * k + 'px sans-serif'; ctx.fillText(p.s, 0, 52 * k);
+  ctx.restore();
+}
+function drawUav(x, y, label, color, time, k, ghost, up) {
+  ctx.save(); ctx.translate(x, y);
+  if (ghost) ctx.globalAlpha = .5;
+  const g = ctx.createRadialGradient(0, 0, 3, 0, 0, 34 * k); g.addColorStop(0, color + '66'); g.addColorStop(1, color + '00');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 34 * k, 0, 7); ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath();
+  ctx.moveTo(-16 * k, -10 * k); ctx.lineTo(16 * k, 10 * k); ctx.moveTo(-16 * k, 10 * k); ctx.lineTo(16 * k, -10 * k); ctx.stroke();
+  [[-16, -10], [16, -10], [-16, 10], [16, 10]].forEach(([rx, ry], i) => {
+    ctx.save(); ctx.translate(rx * k, ry * k);
+    ctx.fillStyle = 'rgba(226,232,240,.18)'; ctx.beginPath(); ctx.arc(0, 0, 8 * k, 0, 7); ctx.fill();
+    ctx.rotate(time * .03 + i); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-8 * k, 0); ctx.lineTo(8 * k, 0); ctx.stroke(); ctx.restore();
+  });
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0, 8 * k, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(2 * k, -2 * k, 2 * k, 0, 7); ctx.fill();
+  if (label) {
+    ctx.font = 'bold ' + 12 * k + 'px sans-serif'; const tw = ctx.measureText(label).width + 16 * k;
+    const ly = up ? -44 * k : 20 * k;
+    ctx.fillStyle = 'rgba(7,13,26,.88)'; rr(-tw / 2, ly, tw, 22 * k, 8 * k); ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#f4f7fb'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, ly + 11.5 * k);
+  }
+  ctx.restore();
+}
+function drawBubble(x, y, text, c, k) {
+  ctx.save(); ctx.font = 'bold ' + 12.5 * k + 'px sans-serif';
+  const bw = ctx.measureText(text).width + 26 * k, bh = 30 * k, bx = x - bw / 2, by = y - bh - 26 * k;
+  ctx.fillStyle = '#0a1226'; ctx.strokeStyle = c; ctx.lineWidth = 2; rr(bx, by, bw, bh, 9 * k); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - 6, by + bh); ctx.lineTo(x + 6, by + bh); ctx.lineTo(x, by + bh + 8); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff3d6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, by + bh / 2 + 1); ctx.restore();
+}
+function drawBeam(b, time, idx) {
+  ctx.save(); ctx.strokeStyle = b.c; ctx.globalAlpha = b.a; ctx.lineWidth = 1.6;
+  if (b.dash) ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.globalAlpha = Math.min(1, b.a + .3); ctx.fillStyle = b.c;
+  for (let i = 0; i < 3; i++) {
+    let p = (time * .00042 * S.speed + i / 3 + idx * .17) % 1; if (b.pulse < 0) p = 1 - p;
+    ctx.beginPath(); ctx.arc(lerp(b.x1, b.x2, p), lerp(b.y1, b.y2, p), 3, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+let hits = [];
+function render(time) {
+  const f = frame(W, H, time), k = clamp(W / 1000, .85, 1.3);
+  ctx.clearRect(0, 0, W, H); ctx.drawImage(bgCanvas, 0, 0, W, H);
+  if (f.zone) { ctx.save(); ctx.fillStyle = 'rgba(46,229,157,.09)'; ctx.strokeStyle = 'rgba(46,229,157,.5)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.arc(f.zone.x, f.zone.y, 52 * k, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  if (f.route) { ctx.save(); ctx.strokeStyle = 'rgba(46,229,157,.35)'; ctx.lineWidth = 3; ctx.setLineDash([9, 7]);
+    ctx.beginPath(); ctx.moveTo(f.route[0].x, f.route[0].y); ctx.lineTo(f.route[1].x, f.route[1].y); ctx.stroke(); ctx.restore(); }
+  f.sats.forEach(s => drawSat(s, k));
+  f.pins.forEach(p => drawPin(p, k));
+  drawAttacker(f.atk, time, k);
+  if (f.links) { ctx.save(); ctx.strokeStyle = 'rgba(76,201,240,.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 5]);
+    f.links.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(f.uavs[a].x, f.uavs[a].y); ctx.lineTo(f.uavs[b].x, f.uavs[b].y); ctx.stroke(); }); ctx.restore(); }
+  f.trails.forEach(tr => { ctx.save(); ctx.strokeStyle = tr.c; ctx.globalAlpha = .55; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); tr.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.restore(); });
+  f.beams.forEach((b, i) => drawBeam(b, time, i));
+  f.packets.forEach((p, i) => { const q = (time * .0011 + i * .3) % 1; ctx.fillStyle = '#ffb703'; ctx.beginPath(); ctx.arc(lerp(p.x1, p.x2, q), lerp(p.y1, p.y2, q), 5, 0, 7); ctx.fill(); });
+  f.ghosts.forEach(g => {
+    ctx.save(); ctx.strokeStyle = '#4cc9f0'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(g.from.x, g.from.y); ctx.stroke(); ctx.restore();
+    drawUav(g.x, g.y, 'Where the victim UAV believes it is', '#4cc9f0', time, k, true);
+  });
+  if (f.quarantine) { ctx.save(); ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(f.quarantine.x, f.quarantine.y, 30 * k, 0, 7); ctx.stroke(); ctx.restore(); }
+  f.rings.forEach(r => { ctx.save(); ctx.strokeStyle = 'rgba(255,183,3,' + (1 - r.u) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(r.x, r.y, (24 + r.u * 70) * k, 0, 7); ctx.stroke(); ctx.restore(); });
+  f.uavs.forEach(u => drawUav(u.x, u.y, u.label, u.color, time, k, false, u.up));
+  f.bubbles.forEach(b => drawBubble(b.x, b.y - (b.hi ? 30 * k : 0), b.text, b.c, k));
+  hits = f.hits;
+  updateOverlay(f);
+}
+
+/* ---------------- DOM updates ---------------- */
+let lastCap = '', lastStatus = '';
+function updateOverlay(f) {
+  const ok = S.strength >= ORIG;
+  const caps = captions(S.scenario, S.step, ok);
+  let text = caps[0][1]; caps.forEach(c => { if (S.t >= c[0] - 1e-6) text = c[1]; });
+  if (text !== lastCap) { $('caption').textContent = text; lastCap = text; canvas.setAttribute('aria-label', text); }
+  $('caption').style.borderLeftColor = f.capColor;
+  const st = f.status[0] + f.status[1];
+  if (st !== lastStatus) { $('status-text').textContent = f.status[0]; $('status').style.color = f.status[1]; $('status').querySelector('i').style.background = f.status[1]; lastStatus = st; }
+  const fl = f.meter.attack ? S.strength : 0;
+  $('m-false').textContent = fl; $('b-false').style.width = fl + '%';
+  $('m-follow').textContent = f.meter.follow === 'false' ? 'False satellite signals' : (f.meter.attack && S.step === 3 ? 'Original satellite signals (false ones ignored)' : 'Original satellite signals');
+  $('m-follow').style.color = f.meter.follow === 'false' ? '#ff5d6c' : '#f4f7fb';
+  if (!scrubbing) $('scrub').value = Math.round(S.t * 1000);
+}
+function updateUI() {
+  $('tab-delivery').classList.toggle('on', S.scenario === 'delivery');
+  $('tab-swarm').classList.toggle('on', S.scenario === 'swarm');
+  [1, 2, 3].forEach(n => $('btn-s' + n).classList.toggle('on', S.step === n));
+  [['sp-05', .5], ['sp-1', 1], ['sp-15', 1.5]].forEach(([id, v]) => $(id).classList.toggle('on', S.speed === v));
+  $('play').textContent = S.playing ? 'Pause' : 'Play';
+  const info = TEXT[S.scenario][S.step];
+  $('comm-title').textContent = info.title; $('comm-text').textContent = info.text; $('question-text').textContent = info.q;
+  $('str-val').textContent = S.strength;
+  $('str-note').textContent = S.strength >= ORIG ? 'Above the original level, the victim UAV follows the false signals.' : 'Below the original level, the original signals stay stronger and the attack fails.';
+  const bd = $('badge');
+  if (S.step === 1) bd.style.display = 'none';
+  else { bd.style.display = 'block'; bd.className = 'badge s' + S.step; bd.style.animation = 'none'; void bd.offsetWidth; bd.style.animation = ''; bd.textContent = S.step === 2 ? 'This is my research - find vulnerability' : 'This is my research - detect and protect'; }
+  buildMarkers(); lastCap = '';
+}
+function buildMarkers() {
+  const box = $('markers'); box.innerHTML = '';
+  markers(S.scenario, S.step, S.strength >= ORIG).forEach(([u, label], idx) => {
+    const b = document.createElement('button'); b.className = 'mk'; b.textContent = label;
+    b.style.left = (clamp(u, .08, .92) * 100) + '%'; if (idx % 2) b.style.top = '22px'; b.onclick = () => { S.t = u; S.playing = false; updateUI(); };
+    box.appendChild(b);
+  });
+}
+
+/* ---------------- controls ---------------- */
+function setScenario(sc) { S.scenario = sc; S.t = 0; S.playing = true; updateUI(); }
+function setStep(n) { S.step = n; S.t = 0; S.playing = true; updateUI(); }
+function togglePlay() { if (S.t >= 1) S.t = 0; S.playing = !S.playing; updateUI(); }
+function replay() { S.t = 0; S.playing = true; updateUI(); }
+function setSpeed(v) { S.speed = v; updateUI(); }
+function toggleBig() { S.big = !S.big; document.body.classList.toggle('big', S.big); $('big-btn').classList.toggle('on', S.big); setTimeout(resize, 30); }
+function toggleClean() { S.clean = !S.clean; document.body.classList.toggle('clean', S.clean); $('clean-btn').classList.toggle('on', S.clean); setTimeout(resize, 30); }
+function closeModal(id) { $(id).classList.remove('on'); }
+function openHelp() { $('help').classList.add('on'); }
+let scrubbing = false;
+$('scrub').addEventListener('input', e => { scrubbing = true; S.t = e.target.value / 1000; });
+$('scrub').addEventListener('change', () => { scrubbing = false; });
+$('strength').addEventListener('input', e => { S.strength = +e.target.value; if (S.step !== 1) { S.t = 0; S.playing = true; } updateUI(); });
+
+/* ask the room */
+let revealed = false;
+function openPoll() {
+  const p = POLLS[S.scenario]; revealed = false; $('poll-q').textContent = p.q; $('poll-reveal').style.display = 'none'; renderPoll(); $('poll').classList.add('on');
+}
+function renderPoll() {
+  const p = POLLS[S.scenario], box = $('poll-opts'); box.innerHTML = '';
+  p.opts.forEach((o, i) => {
+    const d = document.createElement('div'); d.className = 'opt' + (revealed && i === p.ans ? ' right' : '');
+    d.innerHTML = '<span class="nm"></span><button aria-label="Remove one hand">−</button><span class="ct"></span><button aria-label="Add one hand">+</button>';
+    d.querySelector('.nm').textContent = String.fromCharCode(65 + i) + '. ' + o;
+    d.querySelector('.ct').textContent = pollCounts[S.scenario][i];
+    const [minus, plus] = d.querySelectorAll('button');
+    minus.onclick = () => { pollCounts[S.scenario][i] = Math.max(0, pollCounts[S.scenario][i] - 1); renderPoll(); };
+    plus.onclick = () => { pollCounts[S.scenario][i]++; renderPoll(); };
+    box.appendChild(d);
+  });
+}
+function pollReveal() { revealed = true; $('poll-reveal').textContent = POLLS[S.scenario].why; $('poll-reveal').style.display = 'block'; renderPoll(); }
+function pollReset() { pollCounts[S.scenario] = [0, 0, 0]; renderPoll(); }
+
+/* tooltips on the map */
+const tip = $('tip');
+function hitAt(ev) {
+  const r = canvas.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  let best = null, bd = 1e9;
+  hits.forEach(h => { const d = Math.hypot(h.x - x, h.y - y); if (d < h.r && d < bd) { best = h; bd = d; } });
+  return best ? { hit: best, x, y } : null;
+}
+canvas.addEventListener('mousemove', e => { canvas.style.cursor = hitAt(e) ? 'pointer' : 'default'; });
+stage.addEventListener('click', e => {
+  if (e.target.closest('.modal') || e.target.closest('.tip')) return;
+  const h = hitAt(e);
+  if (!h) { tip.style.display = 'none'; return; }
+  const [title, body] = TIPS[h.hit.k];
+  tip.innerHTML = '<b></b><span></span>'; tip.querySelector('b').textContent = title; tip.querySelector('span').textContent = body;
+  tip.style.display = 'block';
+  tip.style.left = clamp(h.x + 16, 8, W - 300) + 'px'; tip.style.top = clamp(h.y - 20, 8, H - 150) + 'px';
+});
+
+/* keyboard */
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (k === 'Escape') { closeModal('poll'); closeModal('help'); tip.style.display = 'none'; return; }
+  if (k === ' ') { e.preventDefault(); togglePlay(); }
+  else if (k === 'r' || k === 'R') replay();
+  else if (k === '1' || k === '2' || k === '3') setStep(+k);
+  else if (k === 's' || k === 'S') setScenario(S.scenario === 'delivery' ? 'swarm' : 'delivery');
+  else if (k === 'ArrowRight') { e.preventDefault(); S.t = clamp(S.t + .05, 0, 1); }
+  else if (k === 'ArrowLeft') { e.preventDefault(); S.t = clamp(S.t - .05, 0, 1); }
+  else if (k === 'q' || k === 'Q') openPoll();
+  else if (k === 't' || k === 'T') toggleBig();
+  else if (k === 'h' || k === 'H') toggleClean();
+  else if (k === '?') openHelp();
+  else if (k === 'f' || k === 'F') { try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } catch (_) {} }
+});
+
+/* main loop */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (S.playing && !scrubbing) { S.t += dt * .14 * S.speed; if (S.t >= 1) { S.t = 1; S.playing = false; updateUI(); } }
+  render(now);
+  requestAnimationFrame(loop);
+}
+resize(); updateUI(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
